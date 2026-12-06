@@ -1,0 +1,148 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+class BuildCounter {
+	static int value(File file, String key) {
+		if (!file.exists()) {
+			return 0
+		}
+		def line = file.readLines().find { it.startsWith(key + '=') }
+		return line == null ? 0 : (line.substring(key.length() + 1).trim() as int)
+	}
+
+	static int bump(File file, String key) {
+		int next = value(file, key) + 1
+		def kept = file.exists() ? file.readLines().findAll { !it.startsWith(key + '=') } : []
+		file.text = (kept + (key + '=' + next)).join('\n') + '\n'
+		return next
+	}
+}
+
+def buildCounterFile = layout.projectDirectory.file('build-counter.properties').asFile
+def buildInfoFile = layout.buildDirectory.file('generated/build-info/build-info.properties').get().asFile
+def releaseBuild = providers.gradleProperty('releaseBuild').isPresent()
+def fullVersion = project.version.toString()
+
+tasks.register('generateBuildInfo') {
+	outputs.file(buildInfoFile)
+	outputs.upToDateWhen { false }
+	doLast {
+		if (releaseBuild) {
+			BuildCounter.bump(buildCounterFile, 'compiled.' + fullVersion)
+		}
+		buildInfoFile.parentFile.mkdirs()
+		buildInfoFile.text = 'version=' + fullVersion + '\n' +
+			'compiled=' + BuildCounter.value(buildCounterFile, 'compiled.' + fullVersion) + '\n' +
+			'published=' + BuildCounter.value(buildCounterFile, 'published.' + fullVersion) + '\n'
+	}
+}
+
+tasks.register('recordPublish') {
+	doLast {
+		println('Published builds of ' + fullVersion + ': ' + BuildCounter.bump(buildCounterFile, 'published.' + fullVersion))
+	}
+}
+
+loom {
+	mods {
+		"zaynr" {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "zaynr-gametest"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	// To change the versions see the gradle.properties file
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	// Fabric API. This is technically optional, but you probably want it anyway.
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	testImplementation "org.junit.jupiter:junit-jupiter:6.1.3"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+test {
+	useJUnitPlatform()
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	from(tasks.named('generateBuildInfo'))
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	// UPD-1: a call to a deprecated API or one marked for removal fails the build.
+	it.options.compilerArgs.addAll(['-Xlint:deprecation', '-Xlint:removal', '-Werror'])
+}
+
+// UPD-1: lists every resolved dependency version, for the gates' update report.
+tasks.register('dependencyReport') {
+	def report = layout.buildDirectory.file('reports/dependency-report.txt')
+	def versions = ['minecraft=' + project.minecraft_version, 'fabric-loader=' + project.loader_version, 'fabric-api=' + project.fabric_api_version]
+	def resolved = configurations.runtimeClasspath.incoming.resolutionResult.rootComponent
+	doLast {
+		def lines = new ArrayList(versions)
+		resolved.get().dependencies.each { lines << it.requested.displayName }
+		report.get().asFile.parentFile.mkdirs()
+		report.get().asFile.text = lines.join(System.lineSeparator())
+		println(lines.join(System.lineSeparator()))
+	}
+}
+
+java {
+	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
+	// if it is present.
+	// If you remove this line, sources will not be generated.
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	def projectName = project.name
+	inputs.property "projectName", projectName
+	doFirst {
+		def info = new Properties()
+		buildInfoFile.withReader { info.load(it) }
+		manifest.attributes(
+			'Implementation-Title': 'Zaynr Client',
+			'Implementation-Version': fullVersion,
+			'Build-Compiled': info.getProperty('compiled', '0'),
+			'Build-Published': info.getProperty('published', '0')
+		)
+	}
+
+	from("LICENSE") {
+		rename { "${it}_$projectName"}
+	}
+	from("LICENSE") {
+		into "META-INF/$projectName"
+	}
+	from("legal/THIRD_PARTY_NOTICES.md") {
+		into "META-INF/$projectName"
+	}
+}

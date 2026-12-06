@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "zaynr",
+	"version": "${version}",
+	"name": "Zaynr Client",
+	"description": "Optional client-side interface improvements for servers running the Zaynr plugins: menus and animations. Adds no gameplay changes; the server is fully playable without it.",
+	"authors": [
+		"Zar"
+	],
+	"contact": {
+		"homepage": "https://zaynr-ecosystem.github.io/community/",
+		"sources": "https://github.com/Zaynr-Ecosystem/Zaynr-Client"
+	},
+	"license": "PolyForm-Noncommercial-1.0.0",
+	"icon": "assets/zaynr/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"dev.zellys.zaynr.ZaynrClient"
+		]
+	},
+	"mixins": [
+		"zaynr.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

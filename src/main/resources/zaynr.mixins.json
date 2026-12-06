@@ -1,0 +1,30 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.zellys.zaynr.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "refmap": "zaynr.refmap.json",
+  "client": [
+    "ClientLanguageMixin",
+    "GuiSetScreenMixin",
+    "LoadingOverlayMixin",
+    "PauseScreenMixin",
+    "TitleScreenMixin",
+    "anim.ChatAnimMixin",
+    "anim.FirstPersonHandsMixin",
+    "anim.HotbarAnimMixin",
+    "anim.SlotGlowMixin",
+    "anim.ScreenAnimMixin",
+    "anim.ScrollAreaMixin",
+    "gui.AbstractButtonMixin",
+    "gui.DialogScreenMixin",
+    "container.ContainerLabelMixin",
+    "container.ContainerScreenAccessor",
+    "container.FurnaceButtonMixin",
+    "container.RecipeBookAccessor",
+    "container.RecipeButtonClickMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

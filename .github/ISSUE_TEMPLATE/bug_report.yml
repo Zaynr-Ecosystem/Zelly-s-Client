@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Zar
+#
+# This file is part of Zaynr-Client <https://github.com/Zaynr-Ecosystem/Zaynr-Client>.
+#
+# Zaynr-Client is licensed under the PolyForm Noncommercial License 1.0.0,
+# plus this project's additional terms. Both are included in full in the
+# LICENSE file at the root of this repository.
+
+name: Bug Report
+description: Create a bug report to help improve the project
+title: '[Bug]: '
+labels: [triage]
+body:
+    - type: input
+      id: discord
+      attributes:
+          label: Discord Username (Optional)
+          description: Your Discord tag so you can be identified and credited.
+          placeholder: e.g. example_user
+    - type: input
+      id: version
+      attributes:
+          label: Game and Loader Version
+          description: Minecraft, Fabric Loader and Fabric API versions, and the server software if it matters.
+          placeholder: e.g. Minecraft 26.3, Fabric Loader 0.19.5
+      validations:
+          required: true
+    - type: input
+      id: plugin_version
+      attributes:
+          label: Mod Version
+          description: The version of Zaynr-Client where the bug occurs.
+          placeholder: e.g. 0.1.0
+      validations:
+          required: true
+    - type: textarea
+      id: actual
+      attributes:
+          label: Bug Description
+          description: What the bug is and what is happening in detail. Attach screenshots or videos if the bug is visual, including dialog menus.
+      validations:
+          required: true
+    - type: textarea
+      id: reproduce
+      attributes:
+          label: Steps to Reproduce
+          description: List the exact steps to make the bug happen again.
+          placeholder: |
+              1. Open the relevant dialog menu
+              2. Perform the action
+              3. See error
+      validations:
+          required: true
+    - type: textarea
+      id: logs
+      attributes:
+          label: Error Logs
+          description: Paste the error from console or logs folder. Use a paste site (pastes.dev / mclo.gs) if it is long.
+          placeholder: Paste error log here...
+    - type: textarea
+      id: additional_context
+      attributes:
+          label: Additional Context
+          description: Add any other context about the problem here.

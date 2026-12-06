@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "zaynr-gametest",
+	"version": "1.0.0",
+	"name": "Zaynr Client GameTest",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"dev.zellys.zaynr.gametest.ZaynrClientGameTest",
+			"dev.zellys.zaynr.gametest.ServerDialogScreenshotGameTest",
+			"dev.zellys.zaynr.gametest.E2EScenarioGameTest",
+			"dev.zellys.zaynr.gametest.CrawlGameTest",
+			"dev.zellys.zaynr.gametest.FixShotGameTest",
+			"dev.zellys.zaynr.gametest.ConfigSearchShotGameTest",
+			"dev.zellys.zaynr.gametest.Ux2ModShotGameTest"
+		]
+	},
+	"depends": {
+		"zaynr": "*",
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

@@ -1,0 +1,65 @@
+# gradle
+
+.gradle/
+build/
+out/
+classes/
+
+# eclipse
+
+*.launch
+
+# idea
+
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# vscode
+
+.settings/
+.vscode/
+bin/
+.classpath
+.project
+
+# macos
+
+*.DS_Store
+
+# fabric
+
+run/
+
+# java
+
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr
+
+logs/
+
+# Local secrets, logs and test servers
+.env
+*.key
+*.log
+logs/
+run/
+hs_err_pid*
+
+# Jars of any plugin or library never enter the repository
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Editable art sources and models are not published
+*.bbmodel
+*.psd
+*.kra
+*.ase
+*.aseprite
+*.xcf
+/tools/art/
+/mult/
+/config/
